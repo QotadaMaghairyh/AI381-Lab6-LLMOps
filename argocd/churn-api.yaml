@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   sourceRepos:
-    - https://github.com/QotadaMaghairyh/AI381-Lab5-Kubernetes.git
+    - https://github.com/QotadaMaghairyh/AI381-Lab6-LLMOps.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: default
@@ -29,8 +29,8 @@ metadata:
 spec:
   project: churn-lab
   source:
-    repoURL: https://github.com/QotadaMaghairyh/AI381-Lab5-Kubernetes.git
-    targetRevision: main
+    repoURL: https://github.com/QotadaMaghairyh/AI381-Lab6-LLMOps.git
+    targetRevision: lab6
     path: deploy
     directory:
       include: "*.yaml"

@@ -27,7 +27,7 @@ with the header `Host: churn.test`. Both Services are ClusterIP only.
 
 For GitOps, install Argo CD Core and register the project and application
 after the Gateway controller is ready. Argo CD tracks the YAML files in
-this directory on main. The HPA owns the live replica count.
+this directory on `lab6` in the independent Lab 6 repository. The HPA owns the live replica count.
 
 ```bash
 kubectl --context minikube create namespace argocd

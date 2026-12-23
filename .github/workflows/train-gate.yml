@@ -3,10 +3,10 @@ name: train-gate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, lab6]
     paths: ["src/train/**", "data/**", ".github/workflows/train-gate.yml"]
   push:
-    branches: [main]
+    branches: [main, lab6]
     paths: ["src/train/**", "data/**", ".github/workflows/train-gate.yml"]
   workflow_dispatch:
 
@@ -29,11 +29,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-mlops.txt
       - run: pip install -r requirements-mlops.txt
-      - name: Restore the model registry from the last successful run on main
+      - name: Restore the model registry from the last successful run on the target branch
         env:
           GH_TOKEN: ${{ github.token }}
+          REGISTRY_BRANCH: ${{ github.base_ref || github.ref_name }}
         run: |
-          id=$(gh run list -w train-gate.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')
+          id=$(gh run list -w train-gate.yml -b "$REGISTRY_BRANCH" -s success -L 1 --json databaseId -q '.[0].databaseId')
           if [ -n "$id" ]; then gh run download "$id" -n mlflow-registry -D . || echo "no registry yet"; fi
           ls -la mlflow.db 2>/dev/null || echo "starting with an empty registry"
       - name: Train three candidates (tracked in MLflow)
@@ -41,7 +42,7 @@ jobs:
       - name: Promotion gate
         run: python -m src.train.promote
       - name: Keep the registry for the next run (MLflow export)
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lab6')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mlflow-registry

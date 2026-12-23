@@ -31,7 +31,7 @@ kubectl --context minikube -n gateway-system port-forward --address 127.0.0.1 sv
 In the terminal containing the k6 binary path, run
 
 ```bash
-out=/workspaces/lab5-notes/phase4-$(date -u +%Y%m%dT%H%M%SZ)
+out="$(git rev-parse --show-toplevel)/reports/loadtest/phase4-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$out"
 set -o pipefail
 "$tools/k6" run --no-usage-report --quiet --summary-export="$out/k6-summary.json" loadtest/predict.js 2>&1 | tee "$out/k6.log"

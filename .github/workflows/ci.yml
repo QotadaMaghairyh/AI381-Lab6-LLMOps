@@ -1,13 +1,13 @@
-# Lab 5: test every pull request; on main, build, smoke-test, scan and publish the image.
+# Lab 6: retain the churn CI; publish and update manifests on main or lab6.
 # Every third-party action is pinned to a full commit SHA (tags can be moved: see the Trivy
 # compromise of March 2026). Update pins on purpose, never by accident.
 name: ci
 
 on:
-  pull_request:          # every pull request: `test` is the required check that protects main
-    branches: [main]
+  pull_request:          # test pull requests targeting either maintained branch
+    branches: [main, lab6]
   push:                  # build and publish only when the service itself changes
-    branches: [main]
+    branches: [main, lab6]
     paths:
       - "src/**"
       - "tests/**"
@@ -42,7 +42,7 @@ jobs:
   build:
     name: build, scan and publish
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lab6')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -83,7 +83,7 @@ jobs:
   update-manifest:
     needs: build
     runs-on: ubuntu-latest
-    concurrency: churn-api-main-manifest
+    concurrency: churn-api-${{ github.ref_name }}-manifest
     permissions:
       contents: write
     steps:
@@ -91,14 +91,16 @@ jobs:
         with:
           fetch-depth: 0
       - name: Advance the deployment only if the build is current
+        env:
+          DEPLOY_BRANCH: ${{ github.ref_name }}
         run: |
-          git fetch origin main
+          git fetch origin "$DEPLOY_BRANCH"
           # Never overwrite a newer build, a rollout edit or a rollback.
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- src tests data 'requirements*.txt' Dockerfile .github/workflows/ci.yml deploy/deployment.yaml; then
-            echo "Superseded by changes on main"
+          if ! git diff --quiet "$GITHUB_SHA" "origin/$DEPLOY_BRANCH" -- src tests data 'requirements*.txt' Dockerfile .github/workflows/ci.yml deploy/deployment.yaml; then
+            echo "Superseded by changes on $DEPLOY_BRANCH"
             exit 0
           fi
-          git switch --detach origin/main
+          git switch --detach "origin/$DEPLOY_BRANCH"
           image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
           file=deploy/deployment.yaml
           test "$(grep -c '^          image: ' "$file")" = 1
@@ -107,4 +109,4 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Deploy churn-api $GITHUB_SHA" -- "$file"
-          git push origin HEAD:main
+          git push origin "HEAD:$DEPLOY_BRANCH"
