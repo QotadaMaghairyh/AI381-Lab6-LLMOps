@@ -51,7 +51,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) or (0 * (sum(up{namespace=\"default\",service=\"churn-api\"}) > 0))",
+          "expr": "sum(rate(http_requests_total{namespace=\"churn\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) or (0 * (sum(up{namespace=\"churn\",service=\"churn-api\"}) > 0))",
           "format": "time_series",
           "instant": false,
           "interval": "15s",
@@ -112,7 +112,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m]))) and (sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"churn\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m]))) and (sum(rate(http_requests_total{namespace=\"churn\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
           "format": "time_series",
           "instant": false,
           "interval": "15s",
@@ -174,7 +174,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\",status=~\"[45]..\"}[2m])) or vector(0)) / (sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
+          "expr": "(sum(rate(http_requests_total{namespace=\"churn\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\",status=~\"[45]..\"}[2m])) or vector(0)) / (sum(rate(http_requests_total{namespace=\"churn\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
           "format": "time_series",
           "instant": false,
           "interval": "15s",
@@ -234,7 +234,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.1\"}[5m]))",
+          "expr": "sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.1\"}[5m]))",
           "format": "time_series",
           "instant": true,
           "legendFormat": "[0.0,0.1]",
@@ -246,7 +246,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.2\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.1\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.2\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.1\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.1,0.2]",
@@ -258,7 +258,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.3\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.2\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.3\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.2\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.2,0.3]",
@@ -270,7 +270,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.4\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.3\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.4\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.3\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.3,0.4]",
@@ -282,7 +282,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.5\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.4\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.5\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.4\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.4,0.5]",
@@ -294,7 +294,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.6\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.5\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.6\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.5\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.5,0.6]",
@@ -306,7 +306,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.7\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.6\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.7\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.6\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.6,0.7]",
@@ -318,7 +318,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.8\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.7\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.8\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.7\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.7,0.8]",
@@ -330,7 +330,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.9\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.8\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.9\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.8\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.8,0.9]",
@@ -342,7 +342,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"1.0\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.9\"}[5m])), 0)",
+          "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"1.0\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"churn\",service=\"churn-api\",le=\"0.9\"}[5m])), 0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "(0.9,1.0]",

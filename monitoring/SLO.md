@@ -1,17 +1,19 @@
 # Prediction availability
 
+Lab 6 monitors the `churn-api` Service in namespace `churn`. The ServiceMonitor and alert rule run in the `monitoring` namespace.
+
 **Objective.** At least 99% of eligible prediction requests succeed in each rolling 30-day window. The error budget is 1% of eligible requests, or 100 failures per 10,000 requests. This budget is request-based. It does not imply a fixed number of downtime minutes.
 
 **SLI.** Count completed responses for the application's prediction endpoint. A 2xx is good, a 5xx is bad. The denominator is their sum. Exclude client 4xx responses, including malformed inputs and 422 validation failures. The contract does not expect redirects. A zero denominator or missing series means no measurement. The success fraction in PromQL is
 
 ```promql
 (
-  sum(increase(http_requests_total{namespace="default",service="churn-api",path="/predict",status=~"2.."}[30d]))
+  sum(increase(http_requests_total{namespace="churn",service="churn-api",path="/predict",status=~"2.."}[30d]))
   or vector(0)
 )
 /
 (
-  sum(increase(http_requests_total{namespace="default",service="churn-api",path="/predict",status=~"[25].."}[30d])) > 0
+  sum(increase(http_requests_total{namespace="churn",service="churn-api",path="/predict",status=~"[25].."}[30d])) > 0
 )
 ```
 
@@ -31,7 +33,9 @@ kubectl --context minikube get --raw '/api/v1/namespaces/monitoring/services/htt
 
 Alertmanager receipt is the delivery check. No external notification receiver is configured for this exercise.
 
-## Replaying the isolated failure drill
+## Historical Lab 5 failure drill
+
+The steps below describe the original Lab 5 repository and its Argo CD deployment in `default`. They do not apply to the Lab 6 Codespace. Use the read-only rule and Alertmanager checks above for Lab 6.
 
 Use only in the private Minikube lab with no other test running. Allow the
 previous traffic to clear the two-minute window. Start from a clean, current

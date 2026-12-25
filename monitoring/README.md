@@ -1,10 +1,11 @@
 # AI381 observability on Minikube
 
-Run from the repository root with Helm and kubectl. The existing churn-api
-Service must have label `app: churn-api` in `default` and port name `http`.
-Helm owns the stack, ServiceMonitor, Prometheus datasource and dashboard
-ConfigMap. Argo CD continues to own the application resources in `deploy/`.
-After editing the values or dashboard, repeat this command. No CI build is needed.
+Run from the repository root inside the Codespace. Lab 6 used the `churn-api`
+Service in namespace `churn` with label `app: churn-api` and port `http` (8000).
+The inherited [Argo CD Application](../argocd/churn-api.yaml) targets `default`
+and was not used for Lab 6. Helm manages the monitoring stack in `monitoring`.
+The command below includes both the ServiceMonitor and the LLM gateway scrape
+job, plus the six-panel dashboard. Repeat it after changing the values or dashboard.
 See [prediction availability](SLO.md) for the Helm-managed alert and
 [load testing](../loadtest/README.md) for the private k6 scenarios.
 
@@ -13,6 +14,7 @@ helm upgrade --install monitoring kube-prometheus-stack \
   --repo https://prometheus-community.github.io/helm-charts --version 96.5.0 \
   --kube-context minikube -n monitoring --create-namespace \
   -f monitoring/values.yaml \
+  -f monitoring/values-llm.yaml \
   --set-file 'extraManifests.churn.data.churn-api\.json=monitoring/churn-api.json' \
   --wait --timeout 8m --hide-notes
 ```
@@ -24,25 +26,36 @@ ephemeral storage. The dashboard JSON uses the provisioned datasource UID
 
 ## Private Grafana access in Codespaces
 
-In the Codespaces **Ports** tab forward port **3000**, set **Port Visibility**
-to **Private**, then start this command and leave it running.
+The `app.github.dev` browser route returned HTTP 400 during Lab 6. The cause
+remains unknown. Local access succeeded through two forwards. Keep port 3000
+**Private** in the Codespaces **Ports** tab.
+
+In the **Codespace**, forward the Grafana Service and leave the terminal open.
 
 ```bash
 kubectl --context minikube -n monitoring port-forward --address 127.0.0.1 svc/monitoring-grafana 3000:80
 ```
 
-Confirm the port is private before choosing **Open in Browser**. Sign in as
-`admin`. In a second private terminal, retrieve the password only when needed.
-The following command displays it locally. Avoid recording or sharing it.
+On the **local machine**, run `gh codespace list` to find the Codespace name.
+If the GitHub CLI lacks the `codespace` scope, run
+`gh auth refresh -h github.com -s codespace` and retry. Replace the placeholder
+with the name from the list and keep this second forward running.
+
+```bash
+gh codespace ports forward 3000:3000 -c '<codespace-name>'
+```
+
+Open [Grafana on localhost](http://localhost:3000) on the local machine and
+sign in as `admin`. Retrieve the generated password in a private **Codespace**
+terminal only when needed. Avoid recording or sharing it.
 
 ```bash
 kubectl --context minikube -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 --decode
 echo
 ```
 
-Search Dashboards for **AI381 · Churn API** or append
-`/d/ai381-churn/ai381-c2b7-churn-api` to the forwarded URL. Stop the
-port-forward with Ctrl+C and remove the port in Codespaces when finished.
+Search Dashboards for **AI381 · Churn API**. Stop both forwards with Ctrl+C
+and remove the port in Codespaces when finished.
 
 ## Reading the panels
 
@@ -58,4 +71,8 @@ port-forward with Ctrl+C and remove the port in Codespaces when finished.
 - With sparse traffic, zoom the dashboard to a window containing requests.
   New status counters need two scrapes for rate calculations. Scrapes run
   every 15 seconds. Check per-pod health in Grafana Explore with
-  `up{namespace="default",service="churn-api"}`, expecting a 1 per replica.
+  `up{namespace="churn",service="churn-api"}`, expecting a 1 per replica.
+- The two LLM panels show generated tokens per second and p95 request latency.
+  Check `up{job="llm-gateway"}` for a value of 1. Prometheus scrapes
+  `host.minikube.internal:8001/metrics` every 15 seconds. Requests to the
+  Option B container on port 8003 bypass the gateway and its counters.
