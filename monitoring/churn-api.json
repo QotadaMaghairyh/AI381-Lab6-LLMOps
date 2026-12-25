@@ -1,60 +1,45 @@
 {
-  "uid": "ai381-churn",
-  "title": "AI381 · Churn API",
-  "tags": [
-    "ai381",
-    "churn-api"
-  ],
-  "timezone": "browser",
-  "schemaVersion": 41,
-  "version": 1,
   "editable": false,
-  "refresh": "15s",
-  "time": {
-    "from": "now-15m",
-    "to": "now"
-  },
+  "id": null,
   "panels": [
     {
-      "id": 1,
-      "title": "Requests per second",
-      "description": "All replicas over 2 minutes. Excludes probes and scrapes.",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "All replicas over 2 minutes. Excludes probes and scrapes.",
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps",
-          "min": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
+            "fixedColor": "blue",
+            "mode": "fixed"
           },
           "custom": {
-            "lineWidth": 2,
             "fillOpacity": 15,
+            "lineWidth": 2,
             "showPoints": "auto",
             "spanNulls": false
-          }
+          },
+          "min": 0,
+          "unit": "reqps"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
       "options": {
         "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom",
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "single"
@@ -62,60 +47,60 @@
       },
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) or (0 * (sum(up{namespace=\"default\",service=\"churn-api\"}) > 0))",
-          "legendFormat": "Requests",
-          "instant": false,
-          "range": true,
           "format": "time_series",
-          "interval": "15s"
+          "instant": false,
+          "interval": "15s",
+          "legendFormat": "Requests",
+          "range": true,
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Requests per second",
+      "type": "timeseries"
     },
     {
-      "id": 2,
-      "title": "p95 request latency",
-      "description": "95th percentile of non-probe request durations over 2 minutes. Idle intervals have no percentile.",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 12,
-        "h": 8
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "95th percentile of non-probe request durations over 2 minutes. Idle intervals have no percentile.",
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
-          "min": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "purple"
+            "fixedColor": "purple",
+            "mode": "fixed"
           },
           "custom": {
-            "lineWidth": 2,
             "fillOpacity": 15,
+            "lineWidth": 2,
             "showPoints": "auto",
             "spanNulls": false
-          }
+          },
+          "min": 0,
+          "unit": "s"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
       "options": {
         "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom",
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "single"
@@ -123,61 +108,61 @@
       },
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m]))) and (sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
-          "legendFormat": "p95",
-          "instant": false,
-          "range": true,
           "format": "time_series",
-          "interval": "15s"
+          "instant": false,
+          "interval": "15s",
+          "legendFormat": "p95",
+          "range": true,
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "p95 request latency",
+      "type": "timeseries"
     },
     {
-      "id": 3,
-      "title": "HTTP error rate",
-      "description": "4xx and 5xx including validation errors, divided by non-probe requests over 2 minutes. Idle intervals have no denominator.",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 12,
-        "h": 13
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "4xx and 5xx including validation errors, divided by non-probe requests over 2 minutes. Idle intervals have no denominator.",
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
-          "min": 0,
-          "max": 1,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "orange"
+            "fixedColor": "orange",
+            "mode": "fixed"
           },
           "custom": {
-            "lineWidth": 2,
             "fillOpacity": 15,
+            "lineWidth": 2,
             "showPoints": "auto",
             "spanNulls": false
-          }
+          },
+          "max": 1,
+          "min": 0,
+          "unit": "percentunit"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 13,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
       "options": {
         "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom",
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
           "mode": "single"
@@ -185,51 +170,51 @@
       },
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "(sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\",status=~\"[45]..\"}[2m])) or vector(0)) / (sum(rate(http_requests_total{namespace=\"default\",service=\"churn-api\",path!=\"/health\",path!=\"/metrics\"}[2m])) > 0)",
-          "legendFormat": "4xx + 5xx",
-          "instant": false,
-          "range": true,
           "format": "time_series",
-          "interval": "15s"
+          "instant": false,
+          "interval": "15s",
+          "legendFormat": "4xx + 5xx",
+          "range": true,
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "HTTP error rate",
+      "type": "timeseries"
     },
     {
-      "id": 4,
-      "title": "Churn prediction distribution",
-      "description": "Estimated predictions in the last 5 minutes. Each probability falls in one interval. Prometheus extrapolates between scrapes.",
-      "type": "bargauge",
-      "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
-        "h": 13
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Estimated predictions in the last 5 minutes. Each probability falls in one interval. Prometheus extrapolates between scrapes.",
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "min": 0,
           "color": {
-            "mode": "fixed",
-            "fixedColor": "green"
+            "fixedColor": "green",
+            "mode": "fixed"
           },
-          "decimals": 1
+          "decimals": 1,
+          "min": 0,
+          "unit": "short"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 13,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
       "options": {
-        "orientation": "horizontal",
         "displayMode": "basic",
-        "showUnfilled": true,
+        "namePlacement": "top",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -237,145 +222,138 @@
           "fields": "",
           "values": false
         },
-        "namePlacement": "top",
+        "showUnfilled": true,
         "text": {
-          "valueSize": 14,
-          "titleSize": 12
+          "titleSize": 12,
+          "valueSize": 14
         }
       },
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.1\"}[5m]))",
-          "legendFormat": "[0.0,0.1]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "[0.0,0.1]",
           "range": false,
-          "format": "time_series"
+          "refId": "A"
         },
         {
-          "refId": "B",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.2\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.1\"}[5m])), 0)",
-          "legendFormat": "(0.1,0.2]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.1,0.2]",
           "range": false,
-          "format": "time_series"
+          "refId": "B"
         },
         {
-          "refId": "C",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.3\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.2\"}[5m])), 0)",
-          "legendFormat": "(0.2,0.3]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.2,0.3]",
           "range": false,
-          "format": "time_series"
+          "refId": "C"
         },
         {
-          "refId": "D",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.4\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.3\"}[5m])), 0)",
-          "legendFormat": "(0.3,0.4]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.3,0.4]",
           "range": false,
-          "format": "time_series"
+          "refId": "D"
         },
         {
-          "refId": "E",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.5\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.4\"}[5m])), 0)",
-          "legendFormat": "(0.4,0.5]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.4,0.5]",
           "range": false,
-          "format": "time_series"
+          "refId": "E"
         },
         {
-          "refId": "F",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.6\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.5\"}[5m])), 0)",
-          "legendFormat": "(0.5,0.6]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.5,0.6]",
           "range": false,
-          "format": "time_series"
+          "refId": "F"
         },
         {
-          "refId": "G",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.7\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.6\"}[5m])), 0)",
-          "legendFormat": "(0.6,0.7]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.6,0.7]",
           "range": false,
-          "format": "time_series"
+          "refId": "G"
         },
         {
-          "refId": "H",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.8\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.7\"}[5m])), 0)",
-          "legendFormat": "(0.7,0.8]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.7,0.8]",
           "range": false,
-          "format": "time_series"
+          "refId": "H"
         },
         {
-          "refId": "I",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.9\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.8\"}[5m])), 0)",
-          "legendFormat": "(0.8,0.9]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.8,0.9]",
           "range": false,
-          "format": "time_series"
+          "refId": "I"
         },
         {
-          "refId": "J",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "clamp_min(sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"1.0\"}[5m])) - sum(increase(churn_prediction_probability_bucket{namespace=\"default\",service=\"churn-api\",le=\"0.9\"}[5m])), 0)",
-          "legendFormat": "(0.9,1.0]",
+          "format": "time_series",
           "instant": true,
+          "legendFormat": "(0.9,1.0]",
           "range": false,
-          "format": "time_series"
+          "refId": "J"
         }
-      ]
+      ],
+      "title": "Churn prediction distribution",
+      "type": "bargauge"
     },
     {
-      "id": 5,
-      "type": "timeseries",
-      "title": "LLM tokens per second (Lab 6)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 21
-      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -386,24 +364,24 @@
         },
         "overrides": []
       },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum(rate(llm_generation_tokens_total[1m]))",
-          "legendFormat": "generated"
-        }
-      ]
-    },
-    {
-      "id": 6,
-      "type": "timeseries",
-      "title": "LLM p95 request latency (Lab 6)",
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
+        "x": 0,
         "y": 21
       },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "sum(rate(llm_generation_tokens_total[1m]))",
+          "legendFormat": "generated",
+          "refId": "A"
+        }
+      ],
+      "title": "LLM tokens per second (Lab 6)",
+      "type": "timeseries"
+    },
+    {
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -414,13 +392,36 @@
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "id": 6,
       "targets": [
         {
-          "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(llm_request_latency_seconds_bucket[5m])))",
-          "legendFormat": "p95"
+          "legendFormat": "p95",
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "LLM p95 request latency (Lab 6)",
+      "type": "timeseries"
     }
-  ]
+  ],
+  "refresh": "15s",
+  "schemaVersion": 41,
+  "tags": [
+    "ai381",
+    "churn-api"
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "AI381 · Churn API",
+  "uid": "ai381-churn",
+  "version": 1
 }
