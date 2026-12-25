@@ -22,7 +22,7 @@ jobs:
     env:
       CLOUD_LLM_URL: ${{ secrets.LLM_BASE_URL }}
       LLM_MODEL: qwen2.5:3b   # the cloud-size model, in the cloud or in this runner
-      MIN_QUALITY: "0.7"   # your gate: change it, and show what happens when the score falls below it
+      MIN_QUALITY: "0.75"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -31,11 +31,13 @@ jobs:
       - run: pip install -r requirements-dev.txt -r requirements-llm.txt
       - name: Unit tests (guardrails, retrieval, agent logic with a fake LLM)
         run: python -m pytest llm/tests -q
-      - name: Report pending golden set
-        if: hashFiles('llm/eval/golden.jsonl') == ''
-        run: echo "::notice::Golden set not created yet; unit tests ran, model evaluation skipped."
+      - name: Require the golden set
+        run: |
+          if [ ! -f llm/eval/golden.jsonl ]; then
+            echo "::error file=llm/eval/golden.jsonl::Golden set is required for CI evaluation."
+            exit 1
+          fi
       - name: Choose the LLM (your cloud endpoint, or the same model inside this runner)
-        if: hashFiles('llm/eval/golden.jsonl') != ''
         run: |
           if [ -n "$CLOUD_LLM_URL" ]; then echo "LLM_BASE_URL=$CLOUD_LLM_URL" >> "$GITHUB_ENV"; exit 0; fi
           docker run -d --name ollama -p 11434:11434 -e OLLAMA_KEEP_ALIVE=-1 ollama/ollama:0.40.21
@@ -43,8 +45,6 @@ jobs:
           docker exec ollama ollama pull "$LLM_MODEL"
           echo "LLM_BASE_URL=http://localhost:11434/v1" >> "$GITHUB_ENV"
       - name: Wake the LLM (a cloud app scales to zero, so the first call can take minutes)
-        if: hashFiles('llm/eval/golden.jsonl') != ''
         run: curl -fsS --retry 40 --retry-delay 15 --retry-all-errors "$LLM_BASE_URL/models"
       - name: Evaluate on the golden set
-        if: hashFiles('llm/eval/golden.jsonl') != ''
         run: python -m llm.eval.run_eval --types rag,refusal --threshold "$MIN_QUALITY"

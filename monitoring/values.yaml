@@ -7,7 +7,7 @@ prometheus:
   additionalServiceMonitors:
     churn-api:
       namespaceSelector:
-        matchNames: [default]
+        matchNames: [churn]
       selector:
         matchLabels:
           app: churn-api
@@ -44,15 +44,15 @@ additionalPrometheusRulesMap:
           - alert: ChurnPredictionAvailabilityLow
             expr: |
               (
-                sum(increase(http_requests_total{namespace="default",service="churn-api",path="/predict",status=~"5.."}[2m]))
+                sum(increase(http_requests_total{namespace="churn",service="churn-api",path="/predict",status=~"5.."}[2m]))
                 /
-                sum(increase(http_requests_total{namespace="default",service="churn-api",path="/predict",status=~"[25].."}[2m]))
+                sum(increase(http_requests_total{namespace="churn",service="churn-api",path="/predict",status=~"[25].."}[2m]))
                 > 0.01
               )
               and
-              (sum(increase(http_requests_total{namespace="default",service="churn-api",path="/predict",status=~"[25].."}[2m])) >= 20)
+              (sum(increase(http_requests_total{namespace="churn",service="churn-api",path="/predict",status=~"[25].."}[2m])) >= 20)
               and
-              (min(up{namespace="default",service="churn-api"}) == 1)
+              (min(up{namespace="churn",service="churn-api"}) == 1)
             for: 30s
             labels:
               severity: warning

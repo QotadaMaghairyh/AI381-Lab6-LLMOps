@@ -46,3 +46,51 @@ Links on billable rows open the filtered [Azure Retail Prices API](https://learn
 [nat]: https://prices.azure.com/api/retail/prices?%24filter=priceType+eq+%27Consumption%27+and+contains%28productName%2C+%27NAT+Gateway%27%29
 [ip]: https://prices.azure.com/api/retail/prices?%24filter=armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27+and+serviceName+eq+%27Virtual+Network%27+and+contains%28meterName%2C+%27IPv4%27%29
 [egress]: https://prices.azure.com/api/retail/prices?%24filter=armRegionName+eq+%27eastus%27+and+priceType+eq+%27Consumption%27+and+serviceName+eq+%27Bandwidth%27
+
+---
+
+# AI381 Lab 6 · LLM inference cost analysis
+
+## Environment and benchmark results
+
+Both benchmarks used `qwen2.5:3b` in GitHub Codespaces with 4 CPU cores, approximately 16 GB RAM and no NVIDIA GPU. Part 1 was the baseline. Part 2 used Option B, a GHCR image running inside Codespaces with limits of 2 vCPU and 4 GiB RAM. No Azure resources were provisioned. Part 2 approximates the intended cloud deployment for cost estimation.
+
+TTFT is time to first token. The latency and throughput columns contain measured results. The final column contains the recorded cloud-equivalent cost estimates, calculated using the instructor's reference price of $0.216 per hour.
+
+| Benchmark | Concurrency | Median TTFT (s) | Worst TTFT (s) | Throughput (tokens/s) | Estimated cost (USD per million generated tokens) |
+|---|---:|---:|---:|---:|---:|
+| Part 1 (baseline) | 1 | 0.08 | 0.10 | 12.8 | — |
+| Part 1 (baseline) | 4 | 13.65 | 13.78 | 14.8 | — |
+| Part 2 (cloud-equivalent) | 1 | 0.08 | 0.09 | 13.0 | $4.62 |
+| Part 2 (cloud-equivalent) | 4 | 13.35 | 13.57 | 15.1 | $3.98 |
+
+No hourly price was supplied for the baseline, so its cost is left unspecified.
+
+## Cost calculation and verification
+
+The formula assumes sustained generation at the measured throughput while paying the reference hourly price for compute.
+
+`Cost per million tokens = hourly price / (tokens per second × 3600) × 1,000,000`
+
+- Concurrency 1 generates 13.0 × 3600 = 46,800 tokens per hour. At $0.216 per hour, the estimated cost is 0.216 / 46,800 × 1,000,000 = $4.61538, or **$4.62 per million generated tokens**, matching the recorded estimate.
+- Concurrency 4 generates 15.1 × 3600 = 54,360 tokens per hour. At the same price, the estimated cost is 0.216 / 54,360 × 1,000,000 = $3.97351, or **$3.97 per million generated tokens** using the displayed throughput. The recorded estimate is $3.98. The one-cent difference may be due to throughput rounding in the benchmark output. The original unrounded throughput is unavailable, so the recorded value cannot be reproduced exactly from the supplied measurements.
+
+These figures are estimates of active compute cost per million generated (output) tokens under the assumed sustained throughput. Actual Azure charges were never incurred or measured. Idle time, startup, warm-up, storage, network traffic and operational overhead can raise the effective cost per generated token.
+
+## Concurrency and latency
+
+Increasing concurrency from 1 to 4 raised baseline throughput from 12.8 to 14.8 tokens/s and cloud-equivalent throughput from 13.0 to 15.1 tokens/s. The extra throughput lowers the estimated active compute cost per generated token at a fixed hourly price. In exchange, median TTFT rose from 0.08 s to 13.65 s in the baseline and to 13.35 s in the cloud-equivalent run. Worst TTFT also rose substantially in both benchmarks. Concurrency 1 is better suited to interactive requests that need a quick first response. Concurrency 4 is more suitable when throughput and cost efficiency matter and the observed delay is acceptable.
+
+The cloud-equivalent run showed slightly higher throughput than the baseline at both concurrency levels (13.0 versus 12.8 tokens/s and 15.1 versus 14.8 tokens/s). These small differences do not establish that reducing CPU allocation improves performance. Container limits describe maximum available resources, and actual CPU utilization, host contention, model state and run-to-run variation can affect results. Establishing a causal effect would require repeated controlled runs with equivalent inputs and runtime conditions, changing only the CPU allocation.
+
+## Scale-to-zero and cold starts
+
+Scale-to-zero could reduce compute charges during idle periods when the deployment can scale down to zero replicas and billing permits it. It is particularly relevant to intermittent workloads. Sustained demand would keep replicas active, reducing the value of this saving.
+
+The measured API readiness time in Part 2 was **5.442 seconds**. This measurement ends when the API is ready and excludes subsequent model warm-up and first-token generation. An actual cold request can therefore wait longer than 5.442 seconds. Azure startup behavior and end-to-end cold-start TTFT were not measured. Keeping a replica warm could reduce startup delays at the expense of ongoing compute charges.
+
+## Hosted API versus self-hosting
+
+A hosted API could be cheaper for sporadic or low-volume workloads if its total charges for equivalent input and generated tokens are below the effective cost of self-hosting, including billable idle time and operational overhead. Compare the total costs for the same workload and equivalent model quality, latency and availability requirements.
+
+For a continuously busy cloud-equivalent instance, the formula gives an active compute reference of about $4.62 per million generated tokens at concurrency 1 or $3.97 at concurrency 4 ($3.98 recorded). A hosted API whose combined input, output and other applicable charges per million generated tokens fall below the relevant self-hosted total could be cheaper. Sustained utilization may make self-hosting more economical if its total cost is lower and the latency trade-off is acceptable. No hosted API prices were supplied, so a provider-specific break-even point cannot be calculated.
